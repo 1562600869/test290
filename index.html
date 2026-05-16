@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语言学习平台</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 语言学习平台</h1>
+            <div class="stats-bar">
+                <span class="stat-item">🔥 连续学习: <strong id="streak">0</strong> 天</span>
+                <span class="stat-item">📖 今日复习: <strong id="todayReviews">0</strong> 词</span>
+                <span class="stat-item">⏱️ 学习时长: <strong id="studyTime">0</strong> 分钟</span>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="courses">课程学习</button>
+            <button class="tab-btn" data-tab="review">复习队列</button>
+            <button class="tab-btn" data-tab="dictation">听写练习</button>
+            <button class="tab-btn" data-tab="progress">学习统计</button>
+        </nav>
+
+        <main>
+            <section id="courses" class="tab-content active">
+                <div class="course-selector">
+                    <h2>选择语言</h2>
+                    <div class="course-buttons" id="courseButtons"></div>
+                </div>
+                <div class="unit-list" id="unitList" style="display: none;"></div>
+                <div class="word-study" id="wordStudy" style="display: none;"></div>
+            </section>
+
+            <section id="review" class="tab-content">
+                <div class="review-container">
+                    <h2>🔄 复习队列</h2>
+                    <div id="reviewQueue" class="review-queue"></div>
+                    <div id="noReviewWords" class="empty-state" style="display: none;">
+                        <p>🎉 今天没有需要复习的单词！</p>
+                        <p>继续学习新单词吧~</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="dictation" class="tab-content">
+                <div class="dictation-container">
+                    <h2>✍️ 听写练习</h2>
+                    <div id="dictationStart" class="dictation-start">
+                        <p>每次随机抽取5道题，根据释义拼写单词</p>
+                        <button class="btn btn-primary" onclick="startDictation()">开始听写</button>
+                    </div>
+                    <div id="dictationQuiz" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="dictationProgress"></div>
+                        </div>
+                        <div class="question-count">第 <span id="currentQuestion">1</span>/5 题</div>
+                        <div class="dictation-question">
+                            <p class="meaning-text" id="dictationMeaning"></p>
+                            <input type="text" id="dictationInput" placeholder="输入单词..." autocomplete="off">
+                            <div class="dictation-feedback" id="dictationFeedback"></div>
+                        </div>
+                        <div class="dictation-buttons">
+                            <button class="btn" onclick="checkDictation()">提交</button>
+                            <button class="btn" onclick="skipDictation()">跳过</button>
+                        </div>
+                    </div>
+                    <div id="dictationResult" style="display: none;">
+                        <h3>练习完成！</h3>
+                        <p class="result-score">得分: <span id="dictationScore">0</span>/5</p>
+                        <div id="dictationResultList"></div>
+                        <button class="btn btn-primary" onclick="startDictation()">再来一次</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="progress" class="tab-content">
+                <div class="progress-container">
+                    <h2>📊 学习统计</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-number" id="statStreak">0</div>
+                            <div class="stat-label">连续学习天数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📖</div>
+                            <div class="stat-number" id="statTodayReviews">0</div>
+                            <div class="stat-label">今日复习单词</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-number" id="statStudyTime">0</div>
+                            <div class="stat-label">累计学习分钟</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-number" id="statMastered">0</div>
+                            <div class="stat-label">已掌握单词</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-section">
+                        <h3>各语言进度</h3>
+                        <div id="courseProgress"></div>
+                    </div>
+
+                    <div class="progress-section">
+                        <h3>掌握程度分布</h3>
+                        <div class="mastery-chart" id="masteryChart"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="reviewModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>单词复习</h3>
+                <span class="close" onclick="closeReviewModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="word-display">
+                    <h2 id="reviewWord"></h2>
+                    <p class="phonetic" id="reviewPhonetic"></p>
+                    <p class="meaning" id="reviewMeaning"></p>
+                    <p class="example" id="reviewExample"></p>
+                </div>
+                <div class="review-buttons">
+                    <button class="btn btn-danger" onclick="rateReview(0)">❌ 不认识</button>
+                    <button class="btn btn-warning" onclick="rateReview(1)">⚠️ 模糊</button>
+                    <button class="btn btn-info" onclick="rateReview(2)">💡 认识</button>
+                    <button class="btn btn-success" onclick="rateReview(3)">✅ 熟练</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
